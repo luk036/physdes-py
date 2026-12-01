@@ -2,7 +2,7 @@
 [![Documentation Status](https://readthedocs.org/projects/physdes-py/badge/?version=latest)](https://physdes-py.readthedocs.io/en/latest/?badge=latest)
 
 <p align="center">
-  <img src="./rectilinear-shapes-for-vlsi-physical-desgin.svg"/>
+  <img src="./outputs/rectilinear-shapes-for-vlsi-physical-desgin.svg"/>
 </p>
 
 # 🧱 physdes-py
@@ -33,7 +33,7 @@
 
 ## 👉 Note
 
-This project has been set up using PyScaffold 3.2.1. For details and usage
+This project has been set up using PyScaffold 4.5. For details and usage
 information on PyScaffold see <https://pyscaffold.org/>
 
 ## 🤖 For AI Agents

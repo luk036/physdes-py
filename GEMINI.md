@@ -12,9 +12,9 @@ The codebase is well-documented with docstrings and examples, which makes it eas
 
 ### Dependencies
 
-The project's dependencies are listed in the `setup.cfg` file. The main dependencies are:
+The project requires Python 3.10+. Its dependencies are listed in the `setup.cfg` file. The main dependencies are:
 
-*   `importlib-metadata`
+*   `mywheel`
 *   `typing_extensions`
 
 The testing dependencies are:
@@ -22,7 +22,9 @@ The testing dependencies are:
 *   `pytest`
 *   `pytest-cov`
 *   `hypothesis`
-*   `typing_extensions`
+*   `lds_gen`
+*   `icecream`
+*   `pytest-benchmark`
 
 ### Installation
 

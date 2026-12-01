@@ -65,12 +65,9 @@ sphinx-build -b html docs/ docs/_build/html
   from .generic import center, contain, displacement
   from .interval import enlarge, hull
   ```
-- For Python version compatibility (supports 3.8+):
+- The project targets Python 3.10+, so use the standard library directly:
   ```python
-  if sys.version_info[:2] >= (3, 8):
-      from importlib.metadata import PackageNotFoundError, version
-  else:
-      from importlib_metadata import PackageNotFoundError, version
+  from importlib.metadata import PackageNotFoundError, version
   ```
 - Import debugging tools with `# type: ignore`:
   ```python
@@ -215,9 +212,9 @@ sphinx-build -b html docs/ docs/_build/html
   - `flake8`
 
 ### Development Guidelines
-- **Python version**: Support 3.8+ (based on version checks in `__init__.py`)
+- **Python version**: Support 3.10+ (matches `python_requires` and the CI matrix)
 - **Dependencies**: Minimal external deps (mywheel, icecream, lds_gen for testing)
-- **Backward compatibility**: Use conditional imports for Python < 3.9
+- **Backward compatibility**: No compatibility shims for Python < 3.10
 - **Documentation**: Docstrings with parameter descriptions and examples
 - **Type safety**: Use type hints throughout, avoid `as any` or `@ts-ignore` equivalent
 
