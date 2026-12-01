@@ -23,7 +23,6 @@ The testing dependencies are:
 *   `pytest-cov`
 *   `hypothesis`
 *   `lds_gen`
-*   `icecream`
 *   `pytest-benchmark`
 
 ### Installation

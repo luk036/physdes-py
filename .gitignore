@@ -187,5 +187,4 @@ diagram.bob
 oryx-build-commands.txt
 
 # Cache dirs
-.ruff_cache/
 .benchmarks/

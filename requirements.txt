@@ -1,17 +1,13 @@
-# Pinned development dependencies for quick installation
+# Development dependencies for quick installation
 # Install with: pip install -r requirements.txt
 #
-# Note: Production dependencies are defined in setup.cfg
-# This file is optional - use 'pip install -e .' for full setup
+# Note: Production dependencies are defined in setup.cfg.
+# Use 'pip install -e ".[testing]"' for the full test setup.
 
-codecov>=2.0.9
 coverage>=4.4.1
-decorator>=4.1.0
 hypothesis>=4.44.0
-icecream>=1.0
 lds-gen>=0.2
 mywheel>=0.2
 pytest>=2.6.0
 pytest-benchmark>=5.3.1
 pytest-cov>=2.5.0
-typing_extensions>=4.5

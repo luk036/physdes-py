@@ -1,2 +1,7 @@
 .. _changes:
-.. include:: ../CHANGELOG.rst
+
+Changelog
+=========
+
+.. literalinclude:: ../CHANGELOG.md
+   :language: markdown

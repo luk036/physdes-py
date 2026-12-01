@@ -1,3 +1,0 @@
-decorator>=4.1.0
-mywheel>=0.2
-typing_extensions>=4.5

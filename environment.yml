@@ -4,8 +4,6 @@ channels:
 dependencies:
   - pytest
   - hypothesis
-  - typing_extensions
-  - icecream
   - pip
   - pip:
       - pytest-benchmark>=5.3.1
