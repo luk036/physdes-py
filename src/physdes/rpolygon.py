@@ -103,6 +103,8 @@ class RPolygon:
             >>> Q = RPolygon.from_pointset(S)
             >>> P == Q
             True
+            >>> P == 1
+            False
         """
         if not isinstance(other, RPolygon):
             return NotImplemented
@@ -443,6 +445,20 @@ def create_test_rpolygon(lst: PointSet) -> PointSet:
     :type lst: PointSet
 
     :return: The function `create_test_rpolygon` returns a `PointSet`, which is a list of `Point` objects.
+
+    Examples:
+        >>> from physdes.point import Point
+        >>> coords = [(-10, 50), (-40, 40), (-60, -40), (-20, -50),
+        ...           (90, -2), (60, 10), (50, 20), (10, 40), (80, 60)]
+        >>> S = create_test_rpolygon([Point(x, y) for x, y in coords])
+        >>> len(S)
+        9
+        >>> is_canonical(S)
+        True
+        >>> coords2 = [(10, 50), (40, 40), (60, -40), (20, -50),
+        ...            (-90, -2), (-60, 10), (-50, 20), (-10, 40), (-80, 60)]
+        >>> len(create_test_rpolygon([Point(x, y) for x, y in coords2]))
+        9
     """
 
     def dir_x(pt: Point[int, int]) -> tuple[int, int]:
@@ -930,6 +946,13 @@ def cleanup_collinear(pointset: PointSet) -> Tuple[PointSet, bool]:
 
     :param pointset: Stored even-index vertices.
     :return: The cleaned list and its admissibility flag.
+
+    Examples:
+        >>> from physdes.point import Point
+        >>> pts = [Point(0, 0), Point(5, 0), Point(10, 0), Point(10, 10), Point(0, 10)]
+        >>> cleaned, ok = cleanup_collinear(pts)
+        >>> len(cleaned)
+        4
     """
     result = list(pointset)
     changed = True
@@ -955,7 +978,16 @@ def cleanup_collinear(pointset: PointSet) -> Tuple[PointSet, bool]:
 
 
 def _drop_collinear_points(pointset: PointSet) -> PointSet:
-    """Remove collinear stored points and reject a non-simple result."""
+    """Remove collinear stored points and reject a non-simple result.
+
+    Examples:
+        >>> from physdes.point import Point
+        >>> pts = [Point(0, 0), Point(5, 0), Point(10, 0), Point(10, 10), Point(0, 10)]
+        >>> _drop_collinear_points(pts)
+        Traceback (most recent call last):
+        ...
+        ValueError: input does not describe a simple even-index rectilinear polygon
+    """
     result, admissible = cleanup_collinear(pointset)
     if not admissible or not is_simple(result):
         raise ValueError(
@@ -970,18 +1002,21 @@ def rpolygon_make_monotone_hull(
     dir: Callable[[Point[int, int]], Tuple[int, int]],
 ) -> PointSet:
     """
-    Create the x-monotone hull of a rectilinear polygon.
+    Create a monotone hull of a rectilinear polygon.
 
     :param lst: A list of points representing the vertices of the polygon.
     :param is_anticlockwise: True if the polygon is anticlockwise, False otherwise.
-    :return: A list of points representing the x-monotone hull.
+    :param dir: A key function returning the monotone direction and a tie-breaker.
+    :return: A list of points representing the monotone hull.
 
     Examples:
         >>> from .point import Point
-        >>> lst = [Point(0, 0), Point(1, 2), Point(2, 1)]
-        >>> hull = rpolygon_make_xmonotone_hull(lst, False)
-        >>> len(hull)
-        3
+        >>> coords = [(-10, 50), (-40, 40), (-60, -40), (-20, -50),
+        ...           (90, -2), (60, 10), (50, 20), (10, 40), (80, 60)]
+        >>> S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
+        >>> hull = rpolygon_make_monotone_hull(S, True, lambda p: (p.xcoord, p.ycoord))
+        >>> rpolygon_is_xmonotone(hull)
+        True
     """
     if len(lst) <= 3:
         return _drop_collinear_points(lst)
@@ -1055,10 +1090,12 @@ def rpolygon_make_xmonotone_hull(lst: PointSet, is_anticlockwise: bool) -> Point
 
     Examples:
         >>> from .point import Point
-        >>> lst = [Point(0, 0), Point(1, 2), Point(2, 1)]
-        >>> hull = rpolygon_make_xmonotone_hull(lst, False)
-        >>> len(hull)
-        3
+        >>> coords = [(-10, 50), (-40, 40), (-60, -40), (-20, -50),
+        ...           (90, -2), (60, 10), (50, 20), (10, 40), (80, 60)]
+        >>> S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
+        >>> hull = rpolygon_make_xmonotone_hull(S, True)
+        >>> rpolygon_is_xmonotone(hull)
+        True
     """
     return rpolygon_make_monotone_hull(
         lst, is_anticlockwise, lambda p: (p.xcoord, p.ycoord)
@@ -1075,10 +1112,12 @@ def rpolygon_make_ymonotone_hull(lst: PointSet, is_anticlockwise: bool) -> Point
 
     Examples:
         >>> from .point import Point
-        >>> lst = [Point(0, 0), Point(1, 2), Point(2, 1)]
-        >>> hull = rpolygon_make_ymonotone_hull(lst, False)
-        >>> len(hull)
-        3
+        >>> coords = [(-10, 50), (-40, 40), (-60, -40), (-20, -50),
+        ...           (90, -2), (60, 10), (50, 20), (10, 40), (80, 60)]
+        >>> S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
+        >>> hull = rpolygon_make_ymonotone_hull(S, True)
+        >>> rpolygon_is_ymonotone(hull)
+        True
     """
     return rpolygon_make_monotone_hull(
         lst, is_anticlockwise, lambda p: (p.ycoord, p.xcoord)
@@ -1095,10 +1134,12 @@ def rpolygon_make_convex_hull(pointset: PointSet, is_anticlockwise: bool) -> Poi
 
     Examples:
         >>> from .point import Point
-        >>> lst = [Point(0, 0), Point(1, 2), Point(2, 1)]
-        >>> hull = rpolygon_make_convex_hull(lst, False)
-        >>> len(hull)
-        3
+        >>> coords = [(-10, 50), (-40, 40), (-60, -40), (-20, -50),
+        ...           (90, -2), (60, 10), (50, 20), (10, 40), (80, 60)]
+        >>> S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
+        >>> hull = rpolygon_make_convex_hull(S, True)
+        >>> rpolygon_is_xmonotone(hull) and rpolygon_is_ymonotone(hull)
+        True
     """
     S = rpolygon_make_xmonotone_hull(pointset, is_anticlockwise)
     return rpolygon_make_ymonotone_hull(S, is_anticlockwise)

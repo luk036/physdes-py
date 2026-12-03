@@ -64,6 +64,11 @@ class ManhattanArc(Generic[T1, T2]):
         :type ycoord: int | float
         :return: A new ManhattanArc object.
         :rtype: ManhattanArc[int, int] | ManhattanArc[float, float]
+
+        Examples:
+            >>> a = ManhattanArc.construct(4, 5)
+            >>> print(a)
+            /-1, 9/
         """
         impl = Point(xcoord - ycoord, xcoord + ycoord)
         return ManhattanArc(impl.xcoord, impl.ycoord)
@@ -113,6 +118,8 @@ class ManhattanArc(Generic[T1, T2]):
             >>> c = ManhattanArc(-1, 9)
             >>> a == c
             True
+            >>> a == 1
+            False
         """
         if not isinstance(other, ManhattanArc):
             return NotImplemented

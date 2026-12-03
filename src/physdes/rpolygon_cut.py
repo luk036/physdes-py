@@ -381,10 +381,15 @@ def rpolygon_cut_convex(lst: PointSet, is_anticlockwise: bool) -> List[PointSet]
 
     Examples:
         >>> from .point import Point
-        >>> lst = [Point(0, 0), Point(1, 2), Point(2, 1)]
-        >>> hull = rpolygon_cut_convex(lst, False)
-        >>> len(hull)
-        1
+        >>> from physdes.rpolygon import create_test_rpolygon, rpolygon_is_orthogonally_convex
+        >>> coords = [(-10, 50), (-40, 40), (-60, -40), (-20, -50),
+        ...           (90, -2), (60, 10), (50, 20), (10, 40), (80, 60)]
+        >>> S = create_test_rpolygon([Point(x, y) for x, y in coords])
+        >>> pieces = rpolygon_cut_convex(S, True)
+        >>> len(pieces) >= 1
+        True
+        >>> all(rpolygon_is_orthogonally_convex(p) for p in pieces)
+        True
     """
     return rpolygon_cut_impl(lst, is_anticlockwise, rpolygon_cut_convex_recur)
 
@@ -410,5 +415,17 @@ def rpolygon_cut_explicit(lst: PointSet, is_anticlockwise: bool) -> List[PointSe
 
     Returns:
         A list of point sets, where each point set represents a convex rectilinear polygon.
+
+    Examples:
+        >>> from .point import Point
+        >>> from physdes.rpolygon import create_test_rpolygon, rpolygon_is_orthogonally_convex
+        >>> coords = [(-10, 50), (-40, 40), (-60, -40), (-20, -50),
+        ...           (90, -2), (60, 10), (50, 20), (10, 40), (80, 60)]
+        >>> S = create_test_rpolygon([Point(x, y) for x, y in coords])
+        >>> pieces = rpolygon_cut_explicit(S, True)
+        >>> len(pieces) >= 1
+        True
+        >>> all(rpolygon_is_orthogonally_convex(p) for p in pieces)
+        True
     """
     return rpolygon_cut_impl(lst, is_anticlockwise, rpolygon_cut_explicit_recur)

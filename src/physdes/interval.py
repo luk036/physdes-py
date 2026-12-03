@@ -289,6 +289,9 @@ class Interval(Generic[T]):
             >>> a += 10
             >>> print(a)
             [13, 14]
+            >>> a += Interval(1, 2)
+            >>> print(a)
+            [14, 16]
         """
         if isinstance(rhs, Interval):
             self._lb += rhs.lb
@@ -331,6 +334,11 @@ class Interval(Generic[T]):
         :type lhs: T
 
         :return: The method `__radd__` returns `self`, which is an instance of the class `"Interval[T]"`.
+
+        Examples:
+            >>> a = Interval(3, 4)
+            >>> print(10 + a)
+            [13, 14]
         """
         return self + lhs
 
@@ -352,6 +360,9 @@ class Interval(Generic[T]):
             >>> a -= 1
             >>> print(a)
             [2, 3]
+            >>> a -= Interval(1, 2)
+            >>> print(a)
+            [1, 1]
         """
         if isinstance(rhs, Interval):
             self._lb -= rhs.lb
@@ -394,6 +405,11 @@ class Interval(Generic[T]):
         :type lhs: T
 
         :return: The method `__rsub__` returns `self`, which is an instance of the class `"Interval[T]"`.
+
+        Examples:
+            >>> a = Interval(3, 4)
+            >>> print(10 - a)
+            [7, 6]
         """
         S = type(self)
         return S(lhs - self.lb, lhs - self.ub)
@@ -450,6 +466,11 @@ class Interval(Generic[T]):
         :type rhs: T
         :return: The method is returning a new instance of the class `S` (which is the same type as
             `self`) with the lower bound (`lb`) and upper bound (`ub`) incremented by `rhs`.
+
+        Examples:
+            >>> a = Interval(3, 4)
+            >>> print(a / 2)
+            [1.5, 2.0]
         """
         S = type(self)
         return S(self.lb / rhs, self.ub / rhs)  # type: ignore
@@ -770,6 +791,8 @@ def hull(lhs: Any, rhs: Any) -> "Interval[T]":
         [0, 5]
         >>> print(hull(2, 5))
         [2, 5]
+        >>> print(hull(4, a))
+        [3, 5]
     """
     if hasattr(lhs, "hull_with"):
         return lhs.hull_with(rhs)

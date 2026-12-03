@@ -563,6 +563,11 @@ def create_test_polygon(lst: PointSet) -> PointSet:
         (-6, -2),
         (-3, -3),
         (-3, -4),
+        >>> coords2 = [(2, 2), (0, -1), (5, 1), (2, 4), (0, -4), (4, 3),
+        ...            (6, -2), (-5, 1), (-2, 2), (-3, -3), (3, -3), (-3, 3),
+        ...            (3, -4), (-1, 4)]
+        >>> len(create_test_polygon([Point(x, y) for x, y in coords2]))
+        14
     """
 
     def dir1(pt: Point[T, T]) -> tuple:
@@ -609,6 +614,8 @@ def polygon_is_monotone(lst: PointSet, dir: Callable[[Point[T, T]], Any]) -> boo
         >>> lst = [Point(0, 0), Point(1, 1), Point(0, 1), Point(1, 0)]
         >>> polygon_is_monotone(lst, lambda p: (p.xcoord, p.ycoord))
         False
+        >>> polygon_is_monotone([Point(0, 0), Point(1, 0), Point(0, 1)], lambda p: (p.xcoord, p.ycoord))
+        True
     """
     if len(lst) <= 3:
         return True
@@ -832,6 +839,9 @@ def polygon_make_convex_hull(pointset: PointSet) -> PointSet:
         >>> hull = polygon_make_convex_hull(pointset)
         >>> len(hull)
         10
+        >>> hull2 = polygon_make_convex_hull([Point(0, 0), Point(0, 1), Point(1, 1), Point(1, 0)])
+        >>> len(hull2)
+        4
     """
     n = len(pointset)
     if n < 3:

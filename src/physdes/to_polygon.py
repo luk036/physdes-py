@@ -36,6 +36,10 @@ def to_polygon(rpolygon: RPolygon) -> Polygon[int]:
         >>> polygon = to_polygon(P)
         >>> polygon.signed_area_x2
         10
+        >>> P2 = RPolygon(Point(0, 0), [Vector2(1, 1), Vector2(0, 2)])
+        >>> poly2 = to_polygon(P2)
+        >>> poly2._vecs
+        [Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(0, 2)]
     """
     new_vecs: List[Vector2[int, int]] = []
     current_pt: Vector2[int, int] = Vector2(0, 0)

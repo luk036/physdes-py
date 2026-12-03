@@ -139,6 +139,8 @@ class ManhattanArc3D:
             >>> c = ManhattanArc3D.construct(8, 10, 6)
             >>> a == c
             True
+            >>> a == 1
+            False
         """
         if not isinstance(other, ManhattanArc3D):
             return NotImplemented

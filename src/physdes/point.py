@@ -206,6 +206,8 @@ class Point(Generic[T1, T2]):
             >>> b = Point(5, 6)
             >>> a == b
             False
+            >>> a == 1
+            False
             >>> a3d = Point(a, 5)  # Point in 3d
             >>> b3d = Point(b, 1)  # Point in 3d
             >>> a3d != b3d
@@ -496,6 +498,12 @@ class Point(Generic[T1, T2]):
                     |      |
                     '------'
 
+        Examples:
+            >>> from physdes.interval import Interval
+            >>> a = Point(Interval(0, 5), Interval(0, 5))
+            >>> b = Point(Interval(2, 3), Interval(-1, 6))
+            >>> a.blocks(b)
+            True
         """
         return (
             contain(self.xcoord, other.xcoord)

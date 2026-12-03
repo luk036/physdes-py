@@ -161,6 +161,8 @@ class Vector2(Generic[T1, T2]):
             >>> w_diff = Vector2(3, 4)
             >>> v_diff == w_diff
             False
+            >>> v == 1
+            False
         """
         if not isinstance(rhs, Vector2):
             return NotImplemented

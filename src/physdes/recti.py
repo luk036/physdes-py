@@ -250,6 +250,21 @@ def detect_overlap_gen(rectangles: list) -> Generator[tuple, None, None]:
 
     :param rectangles: A list of Rectangle objects to check for overlaps
     :return: A tuple of two overlapping rectangles if found, otherwise None
+
+    Examples:
+        >>> from physdes.interval import Interval
+        >>> r1 = Rectangle(Interval(0, 5), Interval(0, 5))
+        >>> r2 = Rectangle(Interval(3, 8), Interval(3, 8))
+        >>> pairs = list(detect_overlap_gen([r1, r2]))
+        >>> len(pairs)
+        1
+        >>> list(detect_overlap_gen([]))
+        []
+        >>> list(detect_overlap_gen([r1]))
+        []
+        >>> r3 = Rectangle(Interval(5, 3), Interval(5, 3))
+        >>> list(detect_overlap_gen([r1, r3]))
+        []
     """
     if len(rectangles) < 2:
         return
