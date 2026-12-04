@@ -20,10 +20,14 @@ def test_route3d_with_steiner_and_keepouts() -> None:
     router = GlobalRouter(source, terminals, keepouts)
     router.route_with_steiners()
 
-    svg_output = visualize_routing_tree3d_svg(router.tree, keepouts, scale_z, width=1000, height=1000)
+    svg_output = visualize_routing_tree3d_svg(
+        router.tree, keepouts, scale_z, width=1000, height=1000
+    )
     assert svg_output.startswith("<svg")
 
-    save_routing_tree3d_svg(router.tree, keepouts, scale_z, "example_route3d_with_steiner_and_keepouts.svg")
+    save_routing_tree3d_svg(
+        router.tree, keepouts, scale_z, "example_route3d_with_steiner_and_keepouts.svg"
+    )
 
     assert len(router.tree.get_all_terminals()) == len(terminals)
 
@@ -39,7 +43,9 @@ def test_route3d_with_constraints_and_keepouts() -> None:
     router = GlobalRouter(source, terminals, keepouts)
     router.route_with_constraints(1.0)
 
-    svg_output = visualize_routing_tree3d_svg(router.tree, keepouts, scale_z, width=1000, height=1000)
+    svg_output = visualize_routing_tree3d_svg(
+        router.tree, keepouts, scale_z, width=1000, height=1000
+    )
     assert svg_output.startswith("<svg")
 
     save_routing_tree3d_svg(
@@ -51,4 +57,8 @@ def test_route3d_with_constraints_and_keepouts() -> None:
 
     assert len(router.tree.get_all_terminals()) == len(terminals)
     assert all(isinstance(node.type, NodeType) for node in router.tree.nodes.values())
-    assert all(child.parent is node for node in router.tree.nodes.values() for child in node.children)
+    assert all(
+        child.parent is node
+        for node in router.tree.nodes.values()
+        for child in node.children
+    )

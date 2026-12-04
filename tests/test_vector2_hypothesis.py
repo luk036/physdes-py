@@ -139,11 +139,7 @@ class TestVector2Properties:
         # operands rather than with the result.
         import math
 
-        tolerance = (
-            1e-12
-            * max(1.0, abs(s1), abs(s2))
-            * max(1.0, abs(v.x), abs(v.y))
-        )
+        tolerance = 1e-12 * max(1.0, abs(s1), abs(s2)) * max(1.0, abs(v.x), abs(v.y))
 
         def approx_equal(
             a: float, b: float, rel_tol: float = 1e-9, abs_tol: float = tolerance

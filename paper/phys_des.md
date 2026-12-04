@@ -27,7 +27,7 @@ abstract: >-
   routing. We validate the implementation on synthetic grids and standard
   benchmarks, verify cross-language agreement, and document a silent failure mode
   that a research-grade toolkit must expose: asymptotically quadratic hot
-  paths hidden behind a correct answer. 
+  paths hidden behind a correct answer.
 ---
 
 ## Introduction {#sec:intro}
@@ -912,4 +912,3 @@ a research-grade toolkit must expose.
 The reference implementations, together with the experiments, cross-language
 harnesses and the differential oracles, are available as the `physdes` and `netlistx` projects, with Python, C++ and Rust
 variants, under the `luk036` organization (https://github.com/luk036).
-
