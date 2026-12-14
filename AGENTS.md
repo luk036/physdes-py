@@ -241,6 +241,10 @@ Existing pairs that follow this rule:
 The x-direction is the model: template docstring examples use the x key, and
 the x wrapper is defined before the y wrapper.
 
+**Exception — tiny bodies.** If the shared body would be only one or two lines,
+duplicating the x and y terms is usually simpler and clearer. The rule targets
+non-trivial algorithms, not a single arithmetic expression or accessor.
+
 ```python
 def create_mono_rpolygon(lst, dir, cmp):
     ...  # single implementation, x-direction is the model
