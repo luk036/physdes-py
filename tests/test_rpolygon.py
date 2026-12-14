@@ -5,6 +5,7 @@ from physdes.point import Point
 from physdes.rpolygon import (
     RPolygon,
     canonicalize,
+    create_mono_rpolygon,
     create_test_rpolygon,
     create_xmono_rpolygon,
     create_ymono_rpolygon,
@@ -14,6 +15,7 @@ from physdes.rpolygon import (
     rpolygon_is_monotone,
     rpolygon_is_xmonotone,
     rpolygon_is_ymonotone,
+    rpolygon_make_monotone_hull,
     rpolygon_make_xmonotone_hull,
     rpolygon_make_ymonotone_hull,
 )
@@ -285,3 +287,63 @@ def test_rpolygon_make_convex_hull() -> None:
     print("\n".join(svg_parts))
     assert rpolygon_is_convex(C)
     assert is_canonical(C)
+
+
+def test_create_mono_rpolygon_is_direction_template() -> None:
+    """The x/y creators are thin wrappers over the x-direction template."""
+    coords = [
+        (-2, 2),
+        (0, -1),
+        (-5, 1),
+        (-2, 4),
+        (0, -4),
+        (-4, 3),
+        (-6, -2),
+        (5, 1),
+        (2, 2),
+        (3, -3),
+        (-3, -3),
+        (3, 3),
+        (-3, -4),
+        (1, 4),
+    ]
+    S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
+    assert create_xmono_rpolygon(S) == create_mono_rpolygon(
+        S, lambda pt: (pt.xcoord, pt.ycoord), lambda a, b: a < b
+    )
+    assert create_ymono_rpolygon(S) == create_mono_rpolygon(
+        S, lambda pt: (pt.ycoord, pt.xcoord), lambda a, b: a > b
+    )
+
+
+def test_rpolygon_is_monotone_is_direction_template() -> None:
+    """The x/y monotone checks are thin wrappers over the direction template."""
+    coords = [(-2, 2), (0, -1), (-5, 1), (-2, 4), (0, -4), (-4, 3)]
+    S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
+    assert rpolygon_is_xmonotone(S) == rpolygon_is_monotone(
+        S, lambda pt: (pt.xcoord, pt.ycoord)
+    )
+    assert rpolygon_is_ymonotone(S) == rpolygon_is_monotone(
+        S, lambda pt: (pt.ycoord, pt.xcoord)
+    )
+
+
+def test_rpolygon_make_monotone_hull_is_direction_template() -> None:
+    """The x/y hulls are thin wrappers over the direction template."""
+    full = [
+        Point(0, 0),
+        Point(3, 0),
+        Point(3, 3),
+        Point(2, 3),
+        Point(2, 1),
+        Point(1, 1),
+        Point(1, 3),
+        Point(0, 3),
+    ]
+    S = full[::2]
+    assert rpolygon_make_xmonotone_hull(S, True) == rpolygon_make_monotone_hull(
+        S, True, lambda pt: (pt.xcoord, pt.ycoord)
+    )
+    assert rpolygon_make_ymonotone_hull(S, True) == rpolygon_make_monotone_hull(
+        S, True, lambda pt: (pt.ycoord, pt.xcoord)
+    )

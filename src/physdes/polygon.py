@@ -435,7 +435,7 @@ def create_mono_polygon(
         ... ]
         ...
         >>> S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
-        >>> _ = create_mono_polygon(S, lambda pt: (pt.ycoord, pt.xcoord))
+        >>> _ = create_mono_polygon(S, lambda pt: (pt.xcoord, pt.ycoord))
     """
     assert len(lst) >= 3
 
@@ -446,6 +446,38 @@ def create_mono_polygon(
     lst1 = sorted(lst1, key=dir)
     lst2 = sorted(lst2, key=dir, reverse=True)
     return list(lst1) + list(lst2)
+
+
+def create_xmono_polygon(lst: PointSet) -> PointSet:
+    """
+    The function creates a x-monotone polygon from a given point set.
+
+    :param lst: The parameter `lst` is a `PointSet`, which is a collection of points
+    :type lst: PointSet
+    :return: The function `create_xmono_polygon` returns a `PointSet` object.
+
+    Examples:
+        >>> coords = [
+        ...     (-2, 2),
+        ...     (0, -1),
+        ...     (-5, 1),
+        ...     (-2, 4),
+        ...     (0, -4),
+        ...     (-4, 3),
+        ...     (-6, -2),
+        ...     (5, 1),
+        ...     (2, 2),
+        ...     (3, -3),
+        ...     (-3, -3),
+        ...     (3, 3),
+        ...     (-3, -4),
+        ...     (1, 4),
+        ... ]
+        ...
+        >>> S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
+        >>> _ = create_xmono_polygon(S)
+    """
+    return create_mono_polygon(lst, lambda pt: (pt.xcoord, pt.ycoord))
 
 
 def create_ymono_polygon(lst: PointSet) -> PointSet:
@@ -479,38 +511,6 @@ def create_ymono_polygon(lst: PointSet) -> PointSet:
 
     """
     return create_mono_polygon(lst, lambda pt: (pt.ycoord, pt.xcoord))
-
-
-def create_xmono_polygon(lst: PointSet) -> PointSet:
-    """
-    The function creates a x-monotone polygon from a given point set.
-
-    :param lst: The parameter `lst` is a `PointSet`, which is a collection of points
-    :type lst: PointSet
-    :return: The function `create_xmono_polygon` returns a `PointSet` object.
-
-    Examples:
-        >>> coords = [
-        ...     (-2, 2),
-        ...     (0, -1),
-        ...     (-5, 1),
-        ...     (-2, 4),
-        ...     (0, -4),
-        ...     (-4, 3),
-        ...     (-6, -2),
-        ...     (5, 1),
-        ...     (2, 2),
-        ...     (3, -3),
-        ...     (-3, -3),
-        ...     (3, 3),
-        ...     (-3, -4),
-        ...     (1, 4),
-        ... ]
-        ...
-        >>> S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
-        >>> _ = create_xmono_polygon(S)
-    """
-    return create_mono_polygon(lst, lambda pt: (pt.xcoord, pt.ycoord))
 
 
 def create_test_polygon(lst: PointSet) -> PointSet:

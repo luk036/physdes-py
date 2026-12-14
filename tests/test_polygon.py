@@ -4,11 +4,13 @@ from lds_gen.ilds import Halton
 from physdes.point import Point
 from physdes.polygon import (
     Polygon,
+    create_mono_polygon,
     create_test_polygon,
     create_xmono_polygon,
     create_ymono_polygon,
     point_in_polygon,
     polygon_is_anticlockwise,
+    polygon_is_monotone,
     polygon_is_xmonotone,
     polygon_is_ymonotone,
     polygon_make_convex_hull,
@@ -285,3 +287,42 @@ def test_convex_hull() -> None:
     C = polygon_make_convex_hull(S)
 
     assert not polygon_is_anticlockwise(C)
+
+
+def test_create_mono_polygon_is_direction_template() -> None:
+    """The x/y creators are thin wrappers over the x-direction template."""
+    coords = [
+        (-2, 2),
+        (0, -1),
+        (-5, 1),
+        (-2, 4),
+        (0, -4),
+        (-4, 3),
+        (-6, -2),
+        (5, 1),
+        (2, 2),
+        (3, -3),
+        (-3, -3),
+        (3, 3),
+        (-3, -4),
+        (1, 4),
+    ]
+    S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
+    assert create_xmono_polygon(S) == create_mono_polygon(
+        S, lambda pt: (pt.xcoord, pt.ycoord)
+    )
+    assert create_ymono_polygon(S) == create_mono_polygon(
+        S, lambda pt: (pt.ycoord, pt.xcoord)
+    )
+
+
+def test_polygon_is_monotone_is_direction_template() -> None:
+    """The x/y monotone checks are thin wrappers over the direction template."""
+    coords = [(-2, 2), (0, -1), (-5, 1), (-2, 4), (0, -4), (-4, 3)]
+    S = [Point(xcoord, ycoord) for xcoord, ycoord in coords]
+    assert polygon_is_xmonotone(S) == polygon_is_monotone(
+        S, lambda pt: (pt.xcoord, pt.ycoord)
+    )
+    assert polygon_is_ymonotone(S) == polygon_is_monotone(
+        S, lambda pt: (pt.ycoord, pt.xcoord)
+    )

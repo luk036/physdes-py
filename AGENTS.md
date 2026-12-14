@@ -221,6 +221,46 @@ sphinx-build -b html docs/ docs/_build/html
 - **Documentation**: Docstrings with parameter descriptions and examples
 - **Type safety**: Use type hints throughout, avoid `as any` or `@ts-ignore` equivalent
 
+### Rectilinear Direction Templates
+
+Whenever a rectilinear operation has an x-direction variant and a y-direction
+variant, implement it **once** as a shared template whose model is the
+x-direction, then expose `*_x*` / `*_y*` wrappers that only supply the direction
+key (and, where needed, the comparator). Never duplicate the x and y bodies.
+
+Existing pairs that follow this rule:
+
+| Template | x wrapper | y wrapper |
+| --- | --- | --- |
+| `create_mono_rpolygon` | `create_xmono_rpolygon` | `create_ymono_rpolygon` |
+| `rpolygon_is_monotone` | `rpolygon_is_xmonotone` | `rpolygon_is_ymonotone` |
+| `rpolygon_make_monotone_hull` | `rpolygon_make_xmonotone_hull` | `rpolygon_make_ymonotone_hull` |
+| `create_mono_polygon` | `create_xmono_polygon` | `create_ymono_polygon` |
+| `polygon_is_monotone` | `polygon_is_xmonotone` | `polygon_is_ymonotone` |
+
+The x-direction is the model: template docstring examples use the x key, and
+the x wrapper is defined before the y wrapper.
+
+```python
+def create_mono_rpolygon(lst, dir, cmp):
+    ...  # single implementation, x-direction is the model
+
+
+def create_xmono_rpolygon(lst):
+    return create_mono_rpolygon(
+        lst, lambda pt: (pt.xcoord, pt.ycoord), lambda a, b: a < b
+    )
+
+
+def create_ymono_rpolygon(lst):
+    return create_mono_rpolygon(
+        lst, lambda pt: (pt.ycoord, pt.xcoord), lambda a, b: a > b
+    )
+```
+
+Regression tests in `tests/test_rpolygon.py` and `tests/test_polygon.py`
+assert that each wrapper matches its template for the documented direction.
+
 ### Example Class Template
 ```python
 from typing import Any, Generic, TypeVar, Union
