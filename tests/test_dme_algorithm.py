@@ -13,6 +13,7 @@ from physdes.cts.dme_algorithm import (
     DMEAlgorithm,
     ElmoreDelayCalculator,
     LinearDelayCalculator,
+    NullDelayCalculator,
     Sink,
     TreeNode,
     _select_kth,
@@ -74,6 +75,14 @@ class TestDelayCalculators:
         calc = LinearDelayCalculator(capacitance_per_unit=0.2)
         capacitance = calc.calculate_wire_capacitance(10)
         assert capacitance == 2.0
+
+    def test_null_delay_calculator_methods(self) -> None:
+        """Test NullDelayCalculator returns zero for every query"""
+        calc = NullDelayCalculator()
+        assert calc.calculate_wire_delay(10, 5.0) == 0.0
+        assert calc.calculate_wire_delay_per_unit(5.0) == 0.0
+        assert calc.calculate_wire_capacitance(10) == 0.0
+        assert calc.calculate_tapping_point(10, 1.0, 3.0, 2.0, 4.0) == (0, 0, 0.0)
 
     def test_elmore_delay_calculator_initialization(self) -> None:
         """Test ElmoreDelayCalculator initialization"""
@@ -198,6 +207,18 @@ class TestDMEAlgorithm:
     #     assert "delay_model" in analysis
     #     assert analysis["delay_model"] == "ElmoreDelayCalculator"
     #     assert analysis["skew"] >= 0
+
+    def test_build_clock_tree_with_null_model(self, sample_sinks: List[Sink]) -> None:
+        """Test clock tree construction with the Null Object baseline strategy"""
+        calculator = NullDelayCalculator()
+        dme = DMEAlgorithm(sample_sinks, delay_calculator=calculator)
+        root = dme.build_clock_tree()
+        analysis = dme.analyze_skew(root)
+
+        assert analysis["max_delay"] == 0.0
+        assert analysis["min_delay"] == 0.0
+        assert analysis["skew"] == 0.0
+        assert analysis["sink_delays"] == [0.0] * len(sample_sinks)
 
     def test_total_wirelength(
         self, sample_sinks: List[Sink], linear_calculator: LinearDelayCalculator

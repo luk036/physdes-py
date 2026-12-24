@@ -16,6 +16,7 @@ Key components of the module include:
 - `Sink`: Represents a clock sink with position and capacitance.
 - `TreeNode`: Defines the structure of the clock tree.
 - `DelayCalculator`: An abstract base class for delay calculation strategies.
+- `NullDelayCalculator`: A null-object baseline returning zero delay and capacitance.
 - `LinearDelayCalculator`: A concrete implementation of the linear delay model.
 - `ElmoreDelayCalculator`: A concrete implementation of the Elmore delay model.
 - `DMEAlgorithm`: The main class that orchestrates the clock tree synthesis process.
@@ -150,6 +151,33 @@ class DelayCalculator(ABC):
     ) -> Tuple[int, int, float]:
         """Calculate tapping point. Returns (extend_left, raw_extend_left, delay_left)."""
         pass
+
+
+class NullDelayCalculator(DelayCalculator):
+    """Null Object delay model returning zero for every query.
+
+    Useful as a zero-physics baseline in tests and benchmarks and to avoid
+    optional-value branches in the hot path.
+    """
+
+    def calculate_wire_delay(self, length: int, load_capacitance: float) -> float:
+        return 0.0
+
+    def calculate_wire_delay_per_unit(self, load_capacitance: float) -> float:
+        return 0.0
+
+    def calculate_wire_capacitance(self, length: int) -> float:
+        return 0.0
+
+    def calculate_tapping_point(
+        self,
+        distance: int,
+        left_delay: float,
+        right_delay: float,
+        left_capacitance: float,
+        right_capacitance: float,
+    ) -> Tuple[int, int, float]:
+        return 0, 0, 0.0
 
 
 class LinearDelayCalculator(DelayCalculator):
