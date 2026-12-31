@@ -7,6 +7,7 @@ then prunes redundant edges via reverse delete.
 """
 
 import collections
+from heapq import heappop, heappush
 from typing import Dict, List, Set, Tuple
 
 
@@ -124,7 +125,9 @@ def steiner_forest_grid(
     The algorithm works by "growing" paths from terminals. Each active
     component (a connected component containing at least one terminal
     that needs to be connected to a terminal in another component)
-    contributes to the cost of edges.
+    contributes to the cost of edges on its boundary. If several edges
+    become tight together, the earliest in grid order is chosen first
+    (row by row, horizontal before vertical at each node).
 
     .. svgbob::
 
@@ -191,162 +194,127 @@ def steiner_forest_grid(
     sources: Set[int] = set()
     terminals: Set[int] = set()
     pair_dict: Dict[int, List[int]] = collections.defaultdict(list)
-    for (sx, sy), (tx, ty) in pairs:
+    # A component is active exactly when some pair has just one endpoint in it.
+    # Pair IDs crossing both sides of a merge cancel by symmetric difference.
+    pending: Dict[int, Set[int]] = collections.defaultdict(set)
+    for pair_idx, ((sx, sy), (tx, ty)) in enumerate(pairs):
         source_idx = sx * width + sy
         target_idx = tx * width + ty
         sources.add(source_idx)
         terminals.add(target_idx)
         pair_dict[source_idx].append(target_idx)
         pair_dict[target_idx].append(source_idx)
+        source_root, target_root = uf.find(source_idx), uf.find(target_idx)
+        if source_root != target_root:
+            pending[source_root].add(pair_idx)
+            pending[target_root].add(pair_idx)
 
     all_term: Set[int] = sources | terminals
 
     # Generate all possible grid edges: horizontal and vertical
     edges: List[Tuple[int, int, float]] = []
-    incident: List[List[int]] = [[] for _ in range(n)]
+    boundary: Dict[int, Set[int]] = {node: set() for node in range(n)}
     for row_idx in range(height):
         for col_idx in range(width):
             node = row_idx * width + col_idx
             # Horizontal
             if col_idx + 1 < width:
-                incident[node].append(len(edges))
-                incident[node + 1].append(len(edges))
+                boundary[node].add(len(edges))
+                boundary[node + 1].add(len(edges))
                 edges.append((node, node + 1, 1.0))
             # Vertical
             if row_idx + 1 < height:
-                incident[node].append(len(edges))
-                incident[node + width].append(len(edges))
+                boundary[node].add(len(edges))
+                boundary[node + width].add(len(edges))
                 edges.append((node, node + width, 1.0))
 
     paid: List[float] = [0.0] * len(edges)
     F: List[Tuple[int, int, float]] = []  # list of (u, v, c) added in order
 
-    # An edge internal to a merged component can never be chosen again, so retire
-    # it and shrink the scan set. ``dead_pending`` drives an amortised rebuild of
-    # ``alive_list``; ``comp_nodes`` holds each component's members so a union can
-    # walk the smaller side to retire the edges that just became internal.
-    alive_edge: List[bool] = [True] * len(edges)
-    alive_list: List[int] = list(range(len(edges)))
-    dead_pending: int = 0
-    comp_nodes: List[List[int]] = [[node] for node in range(n)]
+    # Only boundary edges of active components receive payments. The value is
+    # the number of active sides (one or two). Keep fully paid edges in grid
+    # order so zero-delta merges don't need another scan.
+    frontier: Dict[int, int] = {}
+    tight: List[int] = []
 
-    while True:
-        if dead_pending * 4 > len(alive_list):
-            alive_list = [edge_idx for edge_idx in alive_list if alive_edge[edge_idx]]
-            dead_pending = 0
+    def activate(indices: Set[int]) -> None:
+        """Start paying from this side, including previously satisfied components."""
+        for idx in indices:
+            rate = frontier.get(idx, 0)
+            frontier[idx] = rate + 1
+            if rate == 0 and paid[idx] == edges[idx][2]:
+                heappush(tight, idx)
 
-        # Cache every node's component root once per outer iteration. Both scans
-        # below only read find() results, and no union happens between them, so
-        # this is identical to calling find() per edge, just far cheaper.
-        roots: List[int] = [uf.find(node) for node in range(n)]
+    for root in pending:
+        activate(boundary[root])
 
-        term_root: Dict[int, int] = {term: roots[term] for term in all_term}
-        feasible = True
-        for source in pair_dict:
-            root_source = term_root[source]
-            for target in pair_dict[source]:
-                if term_root[target] != root_source:
-                    feasible = False
-                    break
-            if not feasible:
-                break
-        if feasible:
-            break
+    while pending:
+        # A queued edge can become internal or lose both active sides.
+        while tight and tight[0] not in frontier:
+            heappop(tight)
+        if tight:
+            chosen_idx = heappop(tight)
+        else:
+            min_delta = float("inf")
+            chosen_idx = -1
+            for edge_idx, rate in frontier.items():
+                cost = edges[edge_idx][2]
+                if paid[edge_idx] > cost:
+                    continue
+                delta = (cost - paid[edge_idx]) / rate
+                if delta < min_delta or (delta == min_delta and edge_idx < chosen_idx):
+                    min_delta, chosen_idx = delta, edge_idx
 
-        comp_terms: Dict[int, Set[int]] = collections.defaultdict(set)
-        for terminal in all_term:
-            comp_terms[term_root[terminal]].add(terminal)
+            if chosen_idx == -1:
+                raise ValueError("Graph is not connected or cannot connect pairs")
 
-        active_comps: Set[int] = set()
-        for root, terms in comp_terms.items():
-            is_active = False
-            for terminal in terms:
-                for partner in pair_dict[terminal]:
-                    if term_root[partner] != root:
-                        is_active = True
-                        break
-                if is_active:
-                    break
-            if is_active:
-                active_comps.add(root)
+            # Preserve the rounding of every payment. Only exact equality
+            # gives a zero delta next time, even within the acceptance tolerance.
+            for edge_idx, rate in frontier.items():
+                cost = edges[edge_idx][2]
+                new_paid = paid[edge_idx] + min_delta * rate
+                if new_paid > cost + 1e-6:
+                    new_paid = cost
+                paid[edge_idx] = new_paid
+                if new_paid == cost and edge_idx != chosen_idx:
+                    heappush(tight, edge_idx)
 
-        active_flag: List[bool] = [False] * n
-        for root in active_comps:
-            active_flag[root] = True
+        node_u, node_v, cost = edges[chosen_idx]
+        if paid[chosen_idx] < cost - 1e-6:
+            continue
+        F.append(edges[chosen_idx])
+        ru, rv = uf.find(node_u), uf.find(node_v)
+        uf.union(node_u, node_v)
+        merged_root = uf.find(node_u)
 
-        min_delta = float("inf")
-        chosen_idx = -1
-        chosen_u = chosen_v = 0
-        chosen_c = 0.0
-        for edge_idx in alive_list:
-            node_u, node_v, cost = edges[edge_idx]
-            root_u = roots[node_u]
-            root_v = roots[node_v]
-            if root_u == root_v:
-                continue
-            num = 0
-            if active_flag[root_u]:
-                num += 1
-            if active_flag[root_v]:
-                num += 1
-            if num == 0:
-                continue
-            paid_val = paid[edge_idx]
-            if paid_val > cost:
-                continue
-            delta_e = (cost - paid_val) / num
-            if delta_e < min_delta:
-                min_delta = delta_e
-                chosen_idx = edge_idx
-                chosen_u, chosen_v, chosen_c = node_u, node_v, cost
+        left, right = boundary.pop(ru), boundary.pop(rv)
+        pairs_u, pairs_v = pending.pop(ru, set()), pending.pop(rv, set())
+        # Absorbing an inactive component makes its external edges active.
+        # Shared edges become internal regardless of which sides were active.
+        if not pairs_u:
+            activate(left)
+        elif not pairs_v:
+            activate(right)
+        if len(left) < len(right):
+            left, right = right, left
+        for edge_idx in left & right:
+            del frontier[edge_idx]
+        left.symmetric_difference_update(right)
+        boundary[merged_root] = left
 
-        if min_delta == float("inf"):
-            raise ValueError("Graph is not connected or cannot connect pairs")
-
-        for edge_idx in alive_list:
-            u2, v2, c2 = edges[edge_idx]
-            ru2 = roots[u2]
-            rv2 = roots[v2]
-            if ru2 == rv2:
-                continue
-            num2 = 0
-            if active_flag[ru2]:
-                num2 += 1
-            if active_flag[rv2]:
-                num2 += 1
-            if num2 == 0:
-                continue
-            new_paid = paid[edge_idx] + min_delta * num2
-            if new_paid > c2 + 1e-6:  # tolerance
-                new_paid = c2
-            paid[edge_idx] = new_paid
-
-        if paid[chosen_idx] >= chosen_c - 1e-6:
-            F.append((chosen_u, chosen_v, chosen_c))
-            ru = roots[chosen_u]
-            rv = roots[chosen_v]
-            a_list = comp_nodes[ru]
-            b_list = comp_nodes[rv]
-            if len(a_list) > len(b_list):
-                small, big = b_list, a_list
-            else:
-                small, big = a_list, b_list
-            uf.union(chosen_u, chosen_v)
-            merged_root = uf.find(chosen_u)
-            for node in small:
-                for edge_idx in incident[node]:
-                    if alive_edge[edge_idx]:
-                        edge_u, edge_v, _ = edges[edge_idx]
-                        other = edge_v if edge_u == node else edge_u
-                        if uf.find(other) == merged_root:
-                            alive_edge[edge_idx] = False
-                            dead_pending += 1
-            big.extend(small)
-            comp_nodes[merged_root] = big
-            if ru != merged_root:
-                comp_nodes[ru] = []
-            if rv != merged_root:
-                comp_nodes[rv] = []
+        if len(pairs_u) < len(pairs_v):
+            pairs_u, pairs_v = pairs_v, pairs_u
+        pairs_u.symmetric_difference_update(pairs_v)
+        if pairs_u:
+            pending[merged_root] = pairs_u
+        else:
+            # The merged component has satisfied all its pairs. Its neighbours
+            # may still contribute to the same edges.
+            for edge_idx in left:
+                if frontier[edge_idx] == 1:
+                    del frontier[edge_idx]
+                else:
+                    frontier[edge_idx] -= 1
 
     # ``F`` is a forest: every added edge merges two distinct components. The
     # minimal sub-forest preserving all required pair connections is therefore

@@ -2,6 +2,8 @@ import os
 import sys
 from pathlib import Path
 
+import pytest
+
 from physdes.steiner_forest.steiner_forest_grid import (
     UnionFind,
     generate_svg,
@@ -150,17 +152,60 @@ class TestSteinerForestGrid:
         expected_terminals = {33, 5, 47, 26, 61}
         expected_steiner_nodes = {2, 3, 4, 37, 38, 39, 10, 45, 18, 53, 25}
 
-        # Sort the edges for consistent comparison
-        F_pruned_sorted = sorted([(min(u, v), max(u, v)) for u, v, _ in F_pruned])
-        expected_F_pruned_sorted = sorted(
-            [(min(u, v), max(u, v)) for u, v, _ in expected_F_pruned]
-        )
-
+        # Ties must follow grid generation order even across component merges.
         assert total_cost == expected_cost
-        assert F_pruned_sorted == expected_F_pruned_sorted
+        assert F_pruned == expected_F_pruned
         assert sources == expected_sources
         assert terminals == expected_terminals
         assert steiner_nodes == expected_steiner_nodes
+
+    def test_strip_root_lookups(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Doubling a strip should not quadruple the number of root lookups."""
+        find = UnionFind.find
+        calls = 0
+
+        def count_find(uf: UnionFind, idx: int) -> int:
+            nonlocal calls
+            calls += 1
+            return find(uf, idx)
+
+        monkeypatch.setattr(UnionFind, "find", count_find)
+        counts = []
+        for width in (32, 64):
+            calls = 0
+            edges, cost, *_ = steiner_forest_grid(1, width, [((0, 0), (0, width - 1))])
+            assert len(edges) == cost == width - 1
+            counts.append(calls)
+        assert counts[1] <= 3 * counts[0]
+
+    def test_reactivated_component(self) -> None:
+        """A satisfied pair can be absorbed while its boundary is partly paid."""
+        pairs = [((0, 2), (0, 3)), ((0, 0), (0, 4)), ((0, 3), (0, 2)), ((0, 4), (0, 4))]
+        assert steiner_forest_grid(1, 5, pairs) == (
+            [(2, 3, 1.0), (3, 4, 1.0), (0, 1, 1.0), (1, 2, 1.0)],
+            4.0,
+            {0, 2, 3, 4},
+            {2, 3, 4},
+            {1},
+        )
+
+    def test_reactivated_tight_edges_keep_grid_order(self) -> None:
+        """Fully paid edges can re-enter ahead of other queued edges."""
+        pairs = [((0, 0), (0, 2)), ((2, 0), (2, 2))]
+        assert steiner_forest_grid(3, 3, pairs) == (
+            [
+                (0, 1, 1.0),
+                (0, 3, 1.0),
+                (1, 2, 1.0),
+                (3, 6, 1.0),
+                (2, 5, 1.0),
+                (5, 8, 1.0),
+            ],
+            6.0,
+            {0, 6},
+            {2, 8},
+            {1, 3, 5},
+        )
 
     def test_steiner_forest_grid_single_pair(self) -> None:
         """Test with single terminal pair"""

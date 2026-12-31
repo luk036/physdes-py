@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Performance
+- `steiner_forest_grid` tracks active component boundaries and reuses fully paid edges in grid order, avoiding repeated full-grid scans during forest growth.
+
 ## Version 0.10 (2026-11-20)
 
 ### Features
