@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Bug Fixes
+- `rpolygon_cut_convex` and `rpolygon_cut_explicit` now cut from a notch to the first boundary point along an interior ray, including implicit corners. Both accept x-first even-index points. (#5)
+
 ## Version 0.10 (2026-11-20)
 
 ### Features
